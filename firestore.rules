@@ -93,11 +93,11 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
-    // Logomarcas específicas (modo escuro, relatórios e página da pesquisa), um documento por variante.
+    // Logomarcas específicas (relatórios e página da pesquisa), um documento por variante.
     match /settings/{variant} {
-      allow get: if variant in ['logoDark', 'logoReport', 'logoSurvey'];
+      allow get: if variant in ['logoReport', 'logoSurvey'];
       allow list: if false;
-      allow create, update: if variant in ['logoDark', 'logoReport', 'logoSurvey']
+      allow create, update: if variant in ['logoReport', 'logoSurvey']
         && (administrador() || master())
         && request.resource.data.keys().hasOnly(['logo','updatedAt','updatedBy'])
         && request.resource.data.keys().hasAll(['logo','updatedAt','updatedBy'])
