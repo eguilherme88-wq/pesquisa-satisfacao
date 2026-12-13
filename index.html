@@ -94,6 +94,10 @@ body.admin-mode .brand{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);border-r
 .brand.has-logo #brandSub{display:none}
 .brand.has-logo .brand-text strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.25}
 body.dark .brand-logo img,body.dark .survey-brand img,body.dark .login-brand img{background:#fff;padding:4px 7px;border-radius:7px}
+/* Logo específica para o modo escuro: troca automática conforme o tema, sem a caixa branca */
+img.lv-dark{display:none!important}
+body.dark img.lv-light{display:none!important}
+body.dark img.lv-dark{display:block!important;background:none!important;padding:0!important;border-radius:0!important}
 .brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#0e7490);color:#fff;box-shadow:0 4px 10px rgba(29,78,216,.25)}
 .brand-mark svg{width:21px;height:21px}
 .brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.2}
@@ -231,6 +235,20 @@ body[data-view=login],body[data-view=setup]{background:radial-gradient(1200px 60
 .logo-preview > div{height:76px;display:flex;align-items:center;justify-content:center}
 .logo-preview img{max-height:64px;max-width:100%;object-fit:contain}
 .logo-preview.dark img{background:#fff;padding:4px 7px;border-radius:7px}
+.logo-preview.dark img.own-dark{background:none;padding:0;border-radius:0}
+.logo-variants{display:grid;gap:12px;margin-top:8px}
+.logo-variant{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:12px;background:var(--surface-2)}
+.logo-variant .lv-box{height:70px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:8px;border:1px solid var(--line);background:#fff;color:#64748b;text-align:center}
+.logo-variant .lv-box.dark{background:#0f1b2d;border-color:#0f1b2d;color:#94a3b8}
+.logo-variant .lv-box img{max-height:54px;max-width:100%;object-fit:contain}
+.logo-variant .lv-box.dark img.fallback{background:#fff;padding:3px 6px;border-radius:6px}
+.logo-variant .lv-box img.fallback{opacity:.55}
+.logo-variant .lv-box em{font-size:11px;font-style:normal;opacity:.8}
+.logo-variant b{display:block;font-size:14px}
+.logo-variant p{margin:2px 0 8px;font-size:12.5px;color:var(--sub)}
+.logo-variant .actions{margin:0;gap:6px}.logo-variant .actions button{padding:7px 12px;font-size:12.5px}
+.logo-variant.drag{border-color:var(--primary);background:var(--primary-soft)}
+@media(max-width:560px){.logo-variant{grid-template-columns:1fr}}
 .logo-preview em{font-size:12px;font-style:normal;opacity:.75}
 .settings-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);position:sticky;bottom:14px}
 .settings-footer .muted{font-size:13px}
@@ -384,7 +402,7 @@ Criar minha conta
 </div>
 <p id="userManagementMessage" class="muted"></p>
 </div>
-<div id="adminDataTools" class="admin-data-tools hidden"><div class="section-heading"><h3>Manutenção dos dados</h3><span class="tag">Somente Administrador</span></div><p class="muted">Estas operações excluem dados permanentemente do Firebase. Faça um backup antes de prosseguir. As contas de usuários e as permissões serão preservadas.</p><div class="actions"><button type="button" id="backupSurveyData" class="secondary">Exportar backup JSON</button><button type="button" id="clearSurveyHistory" class="danger">Limpar histórico</button><button type="button" id="resetSurveyData" class="danger">Zerar dados do sistema</button></div><p id="dataMaintenanceStatus" role="status" aria-live="polite" class="muted"></p></div></section><section id="relatorios" class="tab panel hidden"><div class="section-heading no-print"><div><h2>Relatórios</h2><p class="muted">Relatório consolidado com a sua logomarca, pronto para imprimir ou salvar em PDF.</p></div><div class="actions"><button type="button" class="secondary" id="exportReportCsv">Exportar CSV</button><button type="button" id="printReport">Imprimir / Salvar PDF</button></div></div><div class="toolbar no-print card" style="margin-bottom:20px"><div><label for="reportPreset">Período</label><select id="reportPreset"><option value="all">Todo o período</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="month">Este mês</option><option value="year">Este ano</option><option value="custom">Personalizado</option></select></div><div><label for="reportFrom">De</label><input type="date" id="reportFrom"></div><div><label for="reportTo">Até</label><input type="date" id="reportTo"></div><div><label for="reportClient">Cliente</label><select id="reportClient"><option value="all">Todos os clientes</option></select></div></div><article id="reportDoc" class="report-doc"></article></section><section id="configuracoes" class="tab panel hidden"><div class="section-heading"><div><h2>Configurações</h2><p class="muted">Personalize a identidade visual do portal, da página de pesquisa e dos relatórios.</p></div></div><div class="settings-grid"><div class="settings-card"><h3>Logomarca</h3><p class="muted small">Exibida no canto superior esquerdo, na tela de acesso, na página da pesquisa e no cabeçalho dos relatórios. Use PNG com fundo transparente, SVG, JPG ou WEBP (até 5 MB) — a imagem é otimizada automaticamente.</p><label class="dropzone" id="logoDrop" for="logoInput"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span><strong>Clique para escolher</strong> ou arraste a imagem aqui</span><span class="small">Recomendado: formato horizontal, mínimo 300 px de largura</span></label><input type="file" id="logoInput" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div class="logo-previews"><div class="logo-preview light"><span>Fundo claro</span><div id="logoPreviewLight"></div></div><div class="logo-preview dark"><span>Fundo escuro</span><div id="logoPreviewDark"></div></div></div><div class="actions"><button type="button" class="secondary" id="removeLogo">Remover logomarca</button></div></div><div class="settings-card"><h3>Dados da empresa</h3><p class="muted small">O nome aparece no topo, nos relatórios e na página da pesquisa.</p><label for="companyNameInput">Nome da empresa</label><input id="companyNameInput" maxlength="80" placeholder="Ex.: Minha Empresa Ltda."><label class="check"><input type="checkbox" id="showCompanyName" checked>Exibir o nome ao lado da logomarca no topo</label><h3>Aparência</h3><p class="muted small">Preferência salva apenas neste navegador.</p><label for="themeSelect">Tema</label><select id="themeSelect"><option value="light">Claro</option><option value="dark">Escuro</option></select></div></div><div class="settings-footer"><button type="button" id="saveBranding">Salvar configurações</button><button type="button" class="secondary" id="discardBranding">Descartar alterações</button><span id="brandingStatus" class="muted" role="status" aria-live="polite"></span></div></section></main><div id="clientModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Editar cliente"><div class="modal-card"><h2>Editar cliente</h2><form id="editClientForm"><label>Nome</label><input id="editClientName" required><label>E-mail</label><input id="editClientEmail" type="email" required><label>Empresa</label><input id="editClientCompany"><div class="actions"><button type="submit">Salvar alterações</button><button type="button" class="secondary" id="closeClientModal">Cancelar</button></div></form><p id="editClientStatus" role="status"></p></div></div><main id="survey" class="hidden"><div class="panel"><div id="surveyBrand" class="survey-brand hidden"></div><h2>Pesquisa de satisfação</h2><p id="surveyIntro"></p><form id="surveyForm"></form><div id="surveyDone"></div></div></main><footer id="appFooter">Pesquisa de Satisfação</footer><script type="module">
+<div id="adminDataTools" class="admin-data-tools hidden"><div class="section-heading"><h3>Manutenção dos dados</h3><span class="tag">Somente Administrador</span></div><p class="muted">Estas operações excluem dados permanentemente do Firebase. Faça um backup antes de prosseguir. As contas de usuários e as permissões serão preservadas.</p><div class="actions"><button type="button" id="backupSurveyData" class="secondary">Exportar backup JSON</button><button type="button" id="clearSurveyHistory" class="danger">Limpar histórico</button><button type="button" id="resetSurveyData" class="danger">Zerar dados do sistema</button></div><p id="dataMaintenanceStatus" role="status" aria-live="polite" class="muted"></p></div></section><section id="relatorios" class="tab panel hidden"><div class="section-heading no-print"><div><h2>Relatórios</h2><p class="muted">Relatório consolidado com a sua logomarca, pronto para imprimir ou salvar em PDF.</p></div><div class="actions"><button type="button" class="secondary" id="exportReportCsv">Exportar CSV</button><button type="button" id="printReport">Imprimir / Salvar PDF</button></div></div><div class="toolbar no-print card" style="margin-bottom:20px"><div><label for="reportPreset">Período</label><select id="reportPreset"><option value="all">Todo o período</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="month">Este mês</option><option value="year">Este ano</option><option value="custom">Personalizado</option></select></div><div><label for="reportFrom">De</label><input type="date" id="reportFrom"></div><div><label for="reportTo">Até</label><input type="date" id="reportTo"></div><div><label for="reportClient">Cliente</label><select id="reportClient"><option value="all">Todos os clientes</option></select></div></div><article id="reportDoc" class="report-doc"></article></section><section id="configuracoes" class="tab panel hidden"><div class="section-heading"><div><h2>Configurações</h2><p class="muted">Personalize a identidade visual do portal, da página de pesquisa e dos relatórios.</p></div></div><div class="settings-grid"><div class="settings-card"><h3>Logomarca principal</h3><p class="muted small">Logomarca principal: exibida no topo do portal, na tela de acesso e, se não houver versões específicas abaixo, também no modo escuro, na página da pesquisa e nos relatórios. Use PNG com fundo transparente, SVG, JPG ou WEBP (até 5 MB) — a imagem é otimizada automaticamente.</p><label class="dropzone" id="logoDrop" for="logoInput"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span><strong>Clique para escolher</strong> ou arraste a imagem aqui</span><span class="small">Recomendado: formato horizontal, mínimo 300 px de largura</span></label><input type="file" id="logoInput" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div class="logo-previews"><div class="logo-preview light"><span>Fundo claro</span><div id="logoPreviewLight"></div></div><div class="logo-preview dark"><span>Fundo escuro</span><div id="logoPreviewDark"></div></div></div><div class="actions"><button type="button" class="secondary" id="removeLogo">Remover logomarca</button></div><h3>Logomarcas específicas <span class="tag">Opcional</span></h3><p class="muted small">Envie versões diferentes para cada local. Quando não houver uma versão específica, é usada a logomarca principal.</p><div class="logo-variants"><div class="logo-variant" data-variant="logoDark"><div class="lv-box dark" id="variantPreview_logoDark"></div><div><b>Modo escuro</b><p>Versão clara/branca da logo, exibida sem a caixa branca quando o tema escuro está ativo.</p><div class="actions"><button type="button" class="secondary" data-pick="logoDark">Enviar imagem</button><button type="button" class="secondary" data-remove="logoDark">Remover</button></div></div></div><div class="logo-variant" data-variant="logoReport"><div class="lv-box" id="variantPreview_logoReport"></div><div><b>Relatórios</b><p>Cabeçalho do relatório impresso e do PDF.</p><div class="actions"><button type="button" class="secondary" data-pick="logoReport">Enviar imagem</button><button type="button" class="secondary" data-remove="logoReport">Remover</button></div></div></div><div class="logo-variant" data-variant="logoSurvey"><div class="lv-box" id="variantPreview_logoSurvey"></div><div><b>Página da pesquisa (cliente)</b><p>Exibida para o cliente ao responder a pesquisa.</p><div class="actions"><button type="button" class="secondary" data-pick="logoSurvey">Enviar imagem</button><button type="button" class="secondary" data-remove="logoSurvey">Remover</button></div></div></div></div><input type="file" id="variantInput" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml"></div><div class="settings-card"><h3>Dados da empresa</h3><p class="muted small">O nome aparece no topo, nos relatórios e na página da pesquisa.</p><label for="companyNameInput">Nome da empresa</label><input id="companyNameInput" maxlength="80" placeholder="Ex.: Minha Empresa Ltda."><label class="check"><input type="checkbox" id="showCompanyName" checked>Exibir o nome ao lado da logomarca no topo</label><h3>Aparência</h3><p class="muted small">Preferência salva apenas neste navegador.</p><label for="themeSelect">Tema</label><select id="themeSelect"><option value="light">Claro</option><option value="dark">Escuro</option></select></div></div><div class="settings-footer"><button type="button" id="saveBranding">Salvar configurações</button><button type="button" class="secondary" id="discardBranding">Descartar alterações</button><span id="brandingStatus" class="muted" role="status" aria-live="polite"></span></div></section></main><div id="clientModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Editar cliente"><div class="modal-card"><h2>Editar cliente</h2><form id="editClientForm"><label>Nome</label><input id="editClientName" required><label>E-mail</label><input id="editClientEmail" type="email" required><label>Empresa</label><input id="editClientCompany"><div class="actions"><button type="submit">Salvar alterações</button><button type="button" class="secondary" id="closeClientModal">Cancelar</button></div></form><p id="editClientStatus" role="status"></p></div></div><main id="survey" class="hidden"><div class="panel"><div id="surveyBrand" class="survey-brand hidden"></div><h2>Pesquisa de satisfação</h2><p id="surveyIntro"></p><form id="surveyForm"></form><div id="surveyDone"></div></div></main><footer id="appFooter">Pesquisa de Satisfação</footer><script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendEmailVerification,sendPasswordResetEmail,reload} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,writeBatch,onSnapshot,query,where,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -872,13 +890,18 @@ const BRAND_KEY='pesquisa-satisfacao:marca';
 const BRAND_MAX_CHARS=700000; // mantém o documento bem abaixo do limite de 1 MB do Firestore
 const DEFAULT_MARK='<span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h4M8 16l2 2 4-4"/></svg></span>';
 const validLogo=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-let branding={logo:'',companyName:'',showName:true},brandingDraft=null;
-try{const c=JSON.parse(storageGet(BRAND_KEY)||'null');if(c)branding={logo:validLogo(c.logo)?c.logo:'',companyName:String(c.companyName||'').slice(0,80),showName:c.showName!==false}}catch{}
-const logoImg=(src,alt)=>`<img src="${src}" alt="${escapeHtml(alt||'Logomarca')}">`;
+const LOGO_VARIANTS=['logoDark','logoReport','logoSurvey']; // cada uma em settings/{nome} (documentos separados por causa do limite de 1 MB)
+const VARIANT_KEY=BRAND_KEY+':variantes';
+let branding={logo:'',companyName:'',showName:true,logoDark:'',logoReport:'',logoSurvey:''},brandingDraft=null;
+try{const c=JSON.parse(storageGet(BRAND_KEY)||'null');if(c)Object.assign(branding,{logo:validLogo(c.logo)?c.logo:'',companyName:String(c.companyName||'').slice(0,80),showName:c.showName!==false})}catch{}
+try{const v=JSON.parse(storageGet(VARIANT_KEY)||'null');if(v)LOGO_VARIANTS.forEach(k=>{if(validLogo(v[k]))branding[k]=v[k]})}catch{}
+const logoImg=(src,alt,cls)=>`<img src="${src}"${cls?` class="${cls}"`:''} alt="${escapeHtml(alt||'Logomarca')}">`;
+// Logo principal + versão do modo escuro (o CSS mostra a correta conforme o tema).
+const themedLogo=(light,dark,alt)=>dark?logoImg(light||dark,alt,'lv-light')+logoImg(dark,alt,'lv-dark'):logoImg(light,alt);
 
 function applyBranding(){
  const b=branding,name=b.companyName||'Pesquisa de Satisfação';
- $('brandLogo').innerHTML=b.logo?logoImg(b.logo,name):DEFAULT_MARK;
+ $('brandLogo').innerHTML=b.logo?themedLogo(b.logo,b.logoDark,name):DEFAULT_MARK;
  $('brandName').textContent=name;
  $('brandSub').textContent=b.companyName?'Pesquisa de Satisfação':'Portal de gestão';
  const nameHidden=!!b.logo&&!b.showName;
@@ -886,21 +909,26 @@ function applyBranding(){
  $('brand').classList.toggle('logo-only',nameHidden);
  $('brand').classList.toggle('has-logo',!!b.logo);
  const lb=$('loginBrand');
- if(lb){if(b.logo){lb.innerHTML=logoImg(b.logo,name);lb.classList.add('has-logo')}else if(lb.classList.contains('has-logo')){lb.classList.remove('has-logo');lb.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h4M8 16l2 2 4-4"/></svg>'}}
+ if(lb){if(b.logo){lb.innerHTML=themedLogo(b.logo,b.logoDark,name);lb.classList.add('has-logo')}else if(lb.classList.contains('has-logo')){lb.classList.remove('has-logo');lb.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h4M8 16l2 2 4-4"/></svg>'}}
  const sb=$('surveyBrand');
- if(sb){sb.innerHTML=(b.logo?logoImg(b.logo,name):'')+(b.companyName&&(!b.logo||b.showName)?`<strong>${escapeHtml(b.companyName)}</strong>`:'');sb.classList.toggle('hidden',!b.logo&&!b.companyName)}
+ const sLogo=b.logoSurvey||b.logo;
+ if(sb){sb.innerHTML=(sLogo?(b.logoSurvey?logoImg(sLogo,name):themedLogo(sLogo,b.logoDark,name)):'')+(b.companyName&&(!sLogo||b.showName)?`<strong>${escapeHtml(b.companyName)}</strong>`:'');sb.classList.toggle('hidden',!sLogo&&!b.companyName)}
  $('appFooter').textContent=`© ${new Date().getFullYear()} ${name}${b.companyName?' · Pesquisa de Satisfação':''}`;
  document.title=b.companyName?`${b.companyName} · Pesquisa de Satisfação`:'Pesquisa de Satisfação';
  if(!$('relatorios').classList.contains('hidden'))renderReport();
 }
-function cacheBranding(){storageSet(BRAND_KEY,JSON.stringify(branding))}
+function cacheBranding(){const {logo,companyName,showName}=branding;storageSet(BRAND_KEY,JSON.stringify({logo,companyName,showName}));const v={};LOGO_VARIANTS.forEach(k=>v[k]=branding[k]||'');storageSet(VARIANT_KEY,JSON.stringify(v))}
 async function loadBranding(){
  applyBranding();
  try{
   const snap=await getDoc(doc(db,'settings','branding'));
   const d=snap.exists()?snap.data():{};
-  branding={logo:validLogo(d.logo)?d.logo:'',companyName:String(d.companyName||'').slice(0,80),showName:d.showName!==false};
-  cacheBranding();applyBranding();
+  const next={logo:validLogo(d.logo)?d.logo:'',companyName:String(d.companyName||'').slice(0,80),showName:d.showName!==false};
+  await Promise.all(LOGO_VARIANTS.map(async k=>{
+   try{const s=await getDoc(doc(db,'settings',k));const v=s.exists()?s.data().logo:'';next[k]=validLogo(v)?v:''}
+   catch(e){next[k]=branding[k]||'';console.warn('Marca ('+k+'):',e.code||e.message)}
+  }));
+  branding=next;cacheBranding();applyBranding();
  }catch(e){console.warn('Marca: usando cópia local.',e.code||e.message)}
 }
 
@@ -932,7 +960,14 @@ function renderBrandingForm(){
  const d=brandingDraft||branding;
  const empty='<em>Nenhuma logomarca</em>';
  $('logoPreviewLight').innerHTML=d.logo?logoImg(d.logo):empty;
- $('logoPreviewDark').innerHTML=d.logo?logoImg(d.logo):empty;
+ $('logoPreviewDark').innerHTML=d.logoDark?logoImg(d.logoDark,'','own-dark'):d.logo?logoImg(d.logo):empty;
+ LOGO_VARIANTS.forEach(k=>{
+  const box=$('variantPreview_'+k),own=d[k];
+  const fb=d.logo;
+  box.innerHTML=own?logoImg(own):fb?logoImg(fb,'','fallback')+'':'<em>Nenhuma logomarca</em>';
+  box.title=own?'Logo específica':'Usando a logomarca principal';
+  document.querySelector(`[data-remove="${k}"]`).disabled=!own;
+ });
  $('removeLogo').disabled=!d.logo;
  $('companyNameInput').value=d.companyName||'';
  $('showCompanyName').checked=d.showName!==false;
@@ -954,6 +989,22 @@ const drop=$('logoDrop');
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('drag')}));
 drop.addEventListener('drop',e=>handleLogoFile(e.dataTransfer?.files?.[0]));
 $('removeLogo').onclick=()=>{brandingDraft={...(brandingDraft||branding),logo:''};renderBrandingForm()};
+let variantTarget=null;
+async function handleVariantFile(k,file){
+ const st=$('brandingStatus');st.classList.remove('unsaved');st.textContent='Otimizando imagem...';
+ try{const data=await processLogoFile(file);brandingDraft={...(brandingDraft||branding),[k]:data};renderBrandingForm();st.textContent=`Imagem pronta (${Math.round(data.length*.75/1024)} KB). Clique em “Salvar configurações” para aplicar.`;st.classList.add('unsaved')}
+ catch(e){st.textContent=e.message}
+ finally{$('variantInput').value=''}
+}
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{variantTarget=b.dataset.pick;$('variantInput').click()});
+document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{brandingDraft={...(brandingDraft||branding),[b.dataset.remove]:''};renderBrandingForm()});
+$('variantInput').onchange=e=>{if(variantTarget&&e.target.files[0])handleVariantFile(variantTarget,e.target.files[0])};
+document.querySelectorAll('.logo-variant').forEach(card=>{
+ const k=card.dataset.variant;
+ ['dragenter','dragover'].forEach(t=>card.addEventListener(t,e=>{e.preventDefault();card.classList.add('drag')}));
+ ['dragleave','drop'].forEach(t=>card.addEventListener(t,e=>{e.preventDefault();card.classList.remove('drag')}));
+ card.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)handleVariantFile(k,f)});
+});
 $('companyNameInput').oninput=e=>{brandingDraft={...(brandingDraft||branding),companyName:e.target.value.slice(0,80)};renderBrandingForm()};
 $('showCompanyName').onchange=e=>{brandingDraft={...(brandingDraft||branding),showName:e.target.checked};renderBrandingForm()};
 $('discardBranding').onclick=()=>{startBrandingEdit()};
@@ -963,10 +1014,19 @@ $('saveBranding').onclick=async()=>{
  if(!['administrador','master'].includes(currentRole)){st.textContent='Sem permissão para alterar as configurações.';return}
  const d={...(brandingDraft||branding)};d.companyName=String(d.companyName||'').trim().slice(0,80);
  if(d.logo&&!validLogo(d.logo)){st.textContent='Logomarca inválida.';return}
+ if(LOGO_VARIANTS.some(k=>d[k]&&!validLogo(d[k]))){st.textContent='Uma das logomarcas específicas é inválida.';return}
  btn.disabled=true;st.classList.remove('unsaved');st.textContent='Salvando...';
  try{
   await setDoc(doc(db,'settings','branding'),{logo:d.logo||'',companyName:d.companyName,showName:d.showName!==false,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
-  branding={logo:d.logo||'',companyName:d.companyName,showName:d.showName!==false};cacheBranding();applyBranding();startBrandingEdit();
+  const saved={logo:d.logo||'',companyName:d.companyName,showName:d.showName!==false};
+  const changed=LOGO_VARIANTS.filter(k=>(d[k]||'')!==(branding[k]||''));
+  LOGO_VARIANTS.forEach(k=>saved[k]=branding[k]||'');
+  branding={...branding,...saved};
+  for(const k of changed){
+   await setDoc(doc(db,'settings',k),{logo:d[k]||'',updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+   branding[k]=d[k]||'';
+  }
+  cacheBranding();applyBranding();startBrandingEdit();
   st.textContent='Configurações salvas. A logomarca já aparece para todos os usuários.';
  }catch(e){
   console.error('Configurações:',e);
@@ -1037,7 +1097,7 @@ function renderReport(){
  const table=resp.length?`<div style="overflow:auto"><table><thead><tr><th>Cliente</th><th>Empresa</th><th>Respondido em</th><th style="text-align:right">Nota média</th></tr></thead><tbody>${resp.map(r=>{const c=clients.find(x=>x.id===r.clientId),m=ratingAvg(r,qs);return `<tr><td><b>${escapeHtml(r.clientName||c?.name||'Cliente')}</b><div style="color:#8a97a8">${escapeHtml(c?.email||'')}</div></td><td>${escapeHtml(c?.company||'—')}</td><td>${dateStr(r.submittedAt)}</td><td style="text-align:right">${m==null?'—':fmtNum(m)}</td></tr>`}).join('')}</tbody></table></div>`:'';
  const user=auth?.currentUser?.email||'';
  $('reportDoc').innerHTML=`
- <header class="report-head"><div class="report-logo">${b.logo?logoImg(b.logo,company):DEFAULT_MARK}</div>
+ <header class="report-head"><div class="report-logo">${(b.logoReport||b.logo)?logoImg(b.logoReport||b.logo,company):DEFAULT_MARK}</div>
  <div class="report-id"><h1>Relatório de Pesquisa de Satisfação</h1><p>${escapeHtml(company||'Resultados consolidados das pesquisas')}</p></div>
  <div class="report-meta"><div>Período: <b>${escapeHtml(period)}</b></div><div>Cliente: <b>${escapeHtml(client?.name||'Todos')}</b></div><div>Emitido em: <b>${new Date().toLocaleString('pt-BR')}</b></div></div></header>
  <section class="report-kpis">${kpi('Convites enviados',sent,inv.length+' gerado(s)')}${kpi('Respostas',resp.length,'no período')}${kpi('Taxa de resposta',rate+'%',done+' de '+inv.length+' convite(s)')}${kpi('Nota média',avg==null?'—':fmtNum(avg),'escala de 1 a 5')}${kpi('Satisfeitos',satisfied==null?'—':satisfied+'%','notas 4 e 5')}</section>
