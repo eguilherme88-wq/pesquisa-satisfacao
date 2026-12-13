@@ -109,6 +109,35 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
+    // Integração com a Análise Crítica da Diretoria (Partner).
+    // A chave fica protegida aqui: só Administrador ou Master leem e trocam.
+    match /settings/integracao {
+      allow get: if administrador() || master();
+      allow list: if false;
+      allow create, update: if (administrador() || master())
+        && request.resource.data.keys().hasOnly(['chave','updatedAt','updatedBy'])
+        && request.resource.data.keys().hasAll(['chave','updatedAt','updatedBy'])
+        && request.resource.data.chave is string
+        && request.resource.data.chave.matches('[A-Za-z0-9_-]{32,64}')
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    // Resumo mensal só com números (sem nomes, e-mails ou comentários).
+    // Quem tem a chave lê o documento; ninguém lista a coleção.
+    match /integracaoAnaliseCritica/{chave} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if (administrador() || master())
+        && exists(/databases/$(database)/documents/settings/integracao)
+        && get(/databases/$(database)/documents/settings/integracao).data.chave == chave
+        && request.resource.data.keys().hasOnly(['versao','meses','atualizadoEm','atualizadoPor'])
+        && request.resource.data.keys().hasAll(['versao','meses','atualizadoEm','atualizadoPor'])
+        && request.resource.data.meses is map
+        && request.resource.data.atualizadoPor == request.auth.uid
+        && request.resource.data.atualizadoEm == request.time;
+      allow delete: if administrador() || master();
+    }
     match /clients/{id} {
       allow read: if allowed('clientes') || allowed('dashboard') || allowed('relatorios') || allowed('respostas') || allowed('historico');
       allow create, update: if manager('clientes');
